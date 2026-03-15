@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Farm Rakshak</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gd:#1e3a0f;--gm:#2d7a27;--gl:#5db85a;--gp:#eaf5e8;
+  --blue:#1a6eb5;--bluep:#dbeafe;
+  --red:#bf3c10;--redp:#fff5f5;
+  --amb:#d97706;--ambp:#fffbeb;
+  --pur:#9333ea;--purp:#faf5ff;
+  --bg:#faf8f3;--wh:#fff;--bdr:rgba(30,58,15,.1);
+  --tx:#18200f;--txm:rgba(24,32,15,.5);
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;}
+button{cursor:pointer;border:none;background:none;font-family:inherit;}
+input,select,textarea{font-family:inherit;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--gm);border-radius:9px;}
+
+/* ── LOGIN ── */
+#login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.login-card{width:100%;max-width:420px;background:var(--wh);border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.12);border:1px solid var(--bdr);}
+.login-head{background:linear-gradient(135deg,#1a3d14,#2d7a27);padding:40px;text-align:center;color:#fff;}
+.login-head h1{font-family:'DM Serif Display',serif;font-size:34px;margin-bottom:4px;}
+.login-head p{font-size:12px;opacity:.75;font-weight:500;}
+.login-body{padding:32px;display:flex;flex-direction:column;gap:14px;}
+.li{width:100%;height:44px;padding:0 16px;background:rgba(30,58,15,.04);border:1.5px solid var(--bdr);border-radius:11px;font-size:13px;outline:none;transition:border .2s;}
+.li:focus{border-color:var(--gm);}
+.lb{width:100%;background:var(--gd);color:#fff;padding:13px;border-radius:11px;font-size:13px;font-weight:700;transition:background .2s;}
+.lb:hover{background:var(--gm);}
+.ldemo{font-size:11px;color:var(--txm);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:16px;text-align:center;}
+.lerr{color:var(--red);font-size:12px;font-weight:700;display:none;}
+
+/* ── APP ── */
+#app{display:none;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+#sidebar{width:260px;min-width:260px;background:var(--gd);height:100vh;position:fixed;top:0;left:0;display:flex;flex-direction:column;transition:width .3s,min-width .3s;overflow:hidden;z-index:40;}
+#sidebar.col{width:72px;min-width:72px;}
+.sb-head{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;min-height:64px;}
+.sb-logo{font-family:'DM Serif Display',serif;font-size:21px;color:#fff;white-space:nowrap;transition:opacity .2s,width .2s;overflow:hidden;}
+#sidebar.col .sb-logo{opacity:0;width:0;}
+.sb-tog{color:rgba(255,255,255,.5);padding:6px;border-radius:8px;transition:all .2s;font-size:18px;}
+.sb-tog:hover{color:#fff;background:rgba(255,255,255,.1);}
+.sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px;display:flex;flex-direction:column;gap:3px;}
+.nav-hr{height:1px;background:rgba(255,255,255,.06);margin:8px 0;}
+.nb{width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);transition:all .2s;white-space:nowrap;overflow:hidden;}
+.nb:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nb.on{background:rgba(93,184,90,.18);color:#fff;border:1px solid rgba(93,184,90,.3);}
+.nb .ni{font-size:17px;flex-shrink:0;}
+.nb-lbl{overflow:hidden;transition:opacity .2s,width .2s;}
+#sidebar.col .nb-lbl{opacity:0;width:0;}
+#sidebar.col .nb{justify-content:center;}
+
+/* ── TOPBAR ── */
+#topbar{background:rgba(250,248,243,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--bdr);padding:13px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;margin-left:260px;transition:margin-left .3s;}
+#topbar.col{margin-left:72px;}
+#tb-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--gd);}
+.tb-r{display:flex;align-items:center;gap:10px;}
+.lang-btn{display:flex;align-items:center;gap:6px;background:var(--wh);border:1px solid var(--bdr);padding:6px 12px;border-radius:9px;font-size:12px;font-weight:700;color:var(--gd);transition:background .2s;}
+.lang-btn:hover{background:rgba(30,58,15,.05);}
+.av{width:34px;height:34px;background:var(--gl);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;}
+
+/* ── CONTENT ── */
+#content{margin-left:260px;transition:margin-left .3s;padding:24px 28px;min-height:calc(100vh - 56px);}
+#content.col{margin-left:72px;}
+.c-inner{max-width:1180px;margin:0 auto;}
+
+/* ── MOBILE TOP ── */
+#mob-top{display:none;background:var(--bg);border-bottom:1px solid var(--bdr);padding:12px 18px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;}
+.mob-logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--gd);}
+.mob-mb{background:var(--wh);border:1px solid var(--bdr);border-radius:9px;padding:7px;font-size:18px;}
+#mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:39;}
+#mob-overlay.on{display:block;}
+
+/* ── GRID ── */
+.g{display:grid;gap:14px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:1fr 1fr 1fr;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.g13{grid-template-columns:2fr 1fr;}
+.card{background:var(--wh);border:1px solid var(--bdr);border-radius:18px;padding:18px;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+
+/* ── WEATHER HERO ── */
+.wx-hero{background:linear-gradient(135deg,#1a3d14 0%,#1e5c30 55%,#0e4a7a 100%);border-radius:18px;padding:24px 28px;display:flex;gap:20px;align-items:center;position:relative;overflow:hidden;box-shadow:0 8px 28px rgba(30,58,15,.28);}
+.wx-hero::before{content:'';position:absolute;top:-40px;right:-20px;width:180px;height:180px;background:radial-gradient(circle,rgba(232,160,32,.2),transparent 70%);pointer-events:none;}
+.wx-l{display:flex;align-items:center;gap:16px;z-index:1;min-width:140px;}
+.wx-em{font-size:46px;}
+.wx-tmp{font-family:'DM Serif Display',serif;font-size:44px;color:#fff;line-height:1;}
+.wx-tmp span{font-size:20px;opacity:.5;}
+.wx-cond{color:rgba(255,255,255,.65);font-size:12.5px;margin-top:3px;}
+.wx-r{flex:1;display:flex;flex-direction:column;gap:7px;z-index:1;}
+.wx-pill{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.13);border-radius:11px;padding:9px 13px;}
+.wx-pill.danger{background:rgba(191,60,16,.18);border-color:rgba(191,60,16,.28);}
+.wx-pl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.5);margin-bottom:3px;}
+.wx-pill.danger .wx-pl{color:rgba(255,180,160,.75);}
+.wx-pv{font-size:12px;color:#fff;font-weight:500;line-height:1.45;}
+
+/* ── RADAR ── */
+.radar{background:var(--gd);border-radius:18px;border:1px solid rgba(93,184,90,.2);min-height:210px;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden;padding:14px;box-shadow:0 8px 28px rgba(30,58,15,.28);}
+.r-grid{position:absolute;inset:0;background:repeating-linear-gradient(rgba(93,184,90,.12) 0 1px,transparent 1px 20px),repeating-linear-gradient(90deg,rgba(93,184,90,.12) 0 1px,transparent 1px 20px);opacity:.6;}
+.r-ring{position:absolute;border-radius:50%;border:1px solid rgba(93,184,90,.2);top:50%;left:50%;transform:translate(-50%,-50%);}
+.r-ring.l{width:230px;height:230px;}
+.r-ring.s{width:130px;height:130px;border-color:rgba(93,184,90,.38);}
+.r-spin{position:absolute;width:230px;height:230px;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid transparent;border-top-color:var(--gl);animation:spin 3s linear infinite;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.r-dot{position:absolute;border-radius:50%;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.4;}}
+.r-foot{position:relative;z-index:5;background:rgba(30,58,15,.85);backdrop-filter:blur(6px);border:1px solid rgba(93,184,90,.28);border-radius:11px;padding:9px 14px;width:100%;text-align:center;}
+.r-title{color:#fff;font-weight:700;font-size:12.5px;}
+.r-sub{color:var(--gl);font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-top:3px;}
+
+/* ── STATS ── */
+.scard{display:flex;flex-direction:column;align-items:center;text-align:center;}
+.si{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:8px;}
+.sn{font-family:'DM Serif Display',serif;font-size:28px;color:var(--gd);line-height:1;}
+.sl{font-size:9.5px;color:var(--txm);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:3px;}
+
+/* ── HEALTH RING ── */
+.hr-w{position:relative;width:116px;height:116px;border-radius:50%;border:8px solid #eaf5e8;display:flex;align-items:center;justify-content:center;}
+.hr-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
+.hr-n{font-family:'DM Serif Display',serif;font-size:34px;color:var(--gd);}
+
+/* ── CALCS ── */
+.ci{width:100%;background:rgba(30,58,15,.04);border:1.5px solid var(--bdr);border-radius:11px;padding:9px 13px;font-size:12px;outline:none;transition:border .2s;color:var(--tx);}
+.ci:focus{border-color:var(--gm);}
+.cbtn{padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;transition:all .2s;}
+.cres{font-family:'DM Serif Display',serif;font-size:20px;line-height:1;}
+
+/* ── AGENT CARDS ── */
+.sec-hd{font-family:'DM Serif Display',serif;font-size:20px;color:var(--gd);display:flex;align-items:center;gap:8px;margin-bottom:14px;margin-top:20px;}
+.ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+.ag-card{background:var(--wh);border:1px solid var(--bdr);border-radius:15px;padding:16px;cursor:pointer;transition:all .2s;}
+.ag-card:hover{border-color:var(--gm);box-shadow:0 6px 18px rgba(30,58,15,.1);transform:translateY(-2px);}
+.ag-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:8px;}
+.ag-t{font-size:13px;font-weight:700;color:var(--gd);}
+.ag-s{font-size:11px;color:var(--txm);}
+
+/* ── ALERTS ── */
+.ali{padding:12px 14px;border-radius:11px;border:1px solid;}
+.ali.High{background:#fff5f5;border-color:rgba(191,60,16,.2);}
+.ali.Medium{background:#fffbeb;border-color:rgba(217,119,6,.2);}
+.ali.Low{background:#eaf5e8;border-color:rgba(45,122,39,.2);}
+.alt{font-size:12.5px;font-weight:700;}
+.alt.High{color:var(--red);}
+.alt.Medium{color:var(--amb);}
+.alt.Low{color:var(--gm);}
+.ald{font-size:11px;color:var(--txm);margin-top:3px;}
+
+/* ── PANEL ── */
+.panel{background:var(--wh);border-radius:22px;border:1px solid var(--bdr);box-shadow:0 4px 16px rgba(0,0,0,.05);max-width:700px;margin:0 auto;overflow:hidden;}
+.ph{padding:20px 24px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:14px;}
+.pic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+.pt{font-family:'DM Serif Display',serif;font-size:20px;}
+.ps{font-size:11px;color:var(--txm);}
+.pb{padding:22px;display:flex;flex-direction:column;gap:14px;}
+.pcl{margin-left:auto;width:30px;height:30px;background:#fee2e2;color:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;}
+
+/* ── UPLOAD ZONE ── */
+.uz{border:2px dashed var(--bdr);border-radius:13px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+.uz:hover,.uz.f{border-color:var(--gm);background:var(--gp);}
+.uz.t:hover,.uz.t.f{border-color:var(--red);background:var(--redp);}
+.uz.m:hover,.uz.m.f{border-color:var(--pur);background:var(--purp);}
+.uz img{max-height:190px;object-fit:contain;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+.ul{font-size:13.5px;font-weight:700;color:var(--gd);}
+.uic{font-size:32px;opacity:.35;}
+
+/* ── FIELDS ── */
+.sel,.txt{width:100%;border:1.5px solid var(--bdr);border-radius:11px;padding:11px 13px;font-size:13px;background:rgba(30,58,15,.04);outline:none;transition:border .2s;color:var(--tx);}
+.sel:focus,.txt:focus{border-color:var(--gm);}
+.tf-row{display:flex;gap:8px;}
+.mic-b{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(30,58,15,.05);font-size:18px;flex-shrink:0;transition:all .2s;}
+.mic-b.on{background:var(--red);animation:pu .9s infinite;}
+@keyframes pu{0%,100%{box-shadow:0 0 0 0 rgba(191,60,16,.4);}50%{box-shadow:0 0 0 8px rgba(191,60,16,0);}}
+.emsg{color:var(--red);font-size:12px;font-weight:700;display:none;}
+
+/* ── BUTTONS ── */
+.ab{width:100%;padding:13px;border-radius:11px;font-size:13px;font-weight:700;color:#fff;transition:all .2s;border:none;}
+.ab.g{background:var(--gd);}
+.ab.g:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 16px rgba(30,58,15,.28);}
+.ab.r{background:var(--red);}
+.ab.r:hover:not(:disabled){transform:translateY(-1px);}
+.ab:disabled{opacity:.45;cursor:not-allowed;}
+.sampbtn{width:100%;background:#fef3c7;color:var(--amb);padding:8px;border-radius:10px;font-size:12px;font-weight:700;transition:background .2s;border:none;}
+.sampbtn:hover{background:#fde68a;}
+.trtbtn{width:100%;margin-top:16px;padding:13px;border-radius:11px;font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s;border:none;box-shadow:0 4px 12px rgba(0,0,0,.15);}
+.trtbtn.g{background:var(--gm);}
+.trtbtn.g:hover{background:var(--gd);}
+.trtbtn.r{background:var(--red);}
+.trtbtn.r:hover{background:#991b1b;}
+
+/* ── RESULT ── */
+.res{border-radius:13px;padding:20px;border:1px solid;animation:fi .35s ease;margin-top:14px;}
+@keyframes fi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.res.g{background:var(--gp);border-color:rgba(45,122,39,.28);}
+.res.r{background:var(--redp);border-color:rgba(191,60,16,.28);}
+.res.pu{background:var(--purp);border-color:rgba(147,51,234,.2);}
+.rti{font-family:'DM Serif Display',serif;font-size:22px;}
+.rsu{font-size:12.5px;font-weight:700;margin-top:4px;margin-bottom:18px;}
+.rsec{margin-bottom:14px;}
+.rsec h4{font-size:13px;font-weight:700;color:var(--gd);padding-bottom:5px;border-bottom:1px solid rgba(45,122,39,.14);margin-bottom:7px;}
+.rsec ul{padding-left:18px;display:flex;flex-direction:column;gap:4px;}
+.rsec li{font-size:12.5px;line-height:1.55;}
+
+/* ── YOUTUBE ── */
+.yt-sec{margin-top:18px;padding-top:16px;border-top:1px solid rgba(45,122,39,.13);}
+.yt-sec h4{font-size:14px;font-weight:700;color:var(--gd);margin-bottom:12px;}
+.yt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.yt-card{background:var(--wh);border:1px solid rgba(30,58,15,.09);border-radius:14px;overflow:hidden;transition:all .2s;display:block;}
+.yt-card:hover{border-color:rgba(239,68,68,.5);box-shadow:0 6px 20px rgba(0,0,0,.09);}
+.yt-tb{position:relative;height:130px;overflow:hidden;background:#f1f5f9;}
+.yt-tb img{width:100%;height:100%;object-fit:cover;opacity:.8;transition:all .3s;}
+.yt-card:hover .yt-tb img{opacity:1;transform:scale(1.04);}
+.yt-ov{position:absolute;inset:0;background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;transition:.3s;}
+.yt-card:hover .yt-ov{background:transparent;}
+.yt-pl{font-size:36px;}
+.yt-inf{padding:10px 12px;}
+.yt-ttl{font-size:12.5px;font-weight:700;color:var(--gd);line-height:1.4;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.yt-wl{font-size:10px;font-weight:900;color:var(--red);text-transform:uppercase;letter-spacing:.1em;}
+
+/* ── HERD TABLE ── */
+.tw{background:var(--wh);border-radius:18px;border:1px solid var(--bdr);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+.ht{width:100%;border-collapse:collapse;}
+.ht th{padding:12px 16px;font-size:10.5px;font-weight:700;color:var(--txm);text-transform:uppercase;letter-spacing:.07em;background:#faf8f3;border-bottom:1px solid var(--bdr);text-align:left;}
+.ht td{padding:13px 16px;border-bottom:1px solid rgba(30,58,15,.05);}
+.ht tr:last-child td{border-bottom:none;}
+.ht tr:hover td{background:rgba(30,58,15,.015);}
+.bdg{display:inline-block;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;}
+.bdg.ok{background:#f0fdf4;color:var(--gm);}
+.bdg.w{background:#fffbeb;color:var(--amb);}
+
+/* ── HISTORY ── */
+.hc{background:var(--wh);border:1px solid var(--bdr);border-radius:16px;padding:18px;display:flex;gap:16px;transition:box-shadow .2s;}
+.hc:hover{box-shadow:0 5px 18px rgba(0,0,0,.07);}
+.hci{width:130px;height:100px;object-fit:cover;border-radius:11px;flex-shrink:0;}
+.hct{flex:1;}
+.hcti{font-family:'DM Serif Display',serif;font-size:19px;color:var(--gd);}
+.hcm{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;}
+.mb{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;}
+.mb.sh{background:#fff5f5;color:var(--red);}
+.mb.sm{background:#fffbeb;color:var(--amb);}
+.mb.cf{background:#f0fdf4;color:var(--gm);}
+
+/* ── SETTINGS ── */
+.setcard{background:var(--wh);border-radius:18px;border:1px solid var(--bdr);padding:24px;box-shadow:0 2px 6px rgba(0,0,0,.04);}
+.slbl{font-size:11px;font-weight:700;color:var(--txm);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;display:block;}
+.sinpw{position:relative;}
+.sico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;}
+.sinp{width:100%;height:42px;padding:0 14px 0 36px;background:rgba(30,58,15,.04);border:1.5px solid var(--bdr);border-radius:10px;font-size:13px;outline:none;transition:border .2s;color:var(--tx);}
+.sinp:focus{border-color:var(--gm);}
+.gpsbtn{display:flex;align-items:center;gap:5px;background:#dbeafe;color:var(--blue);padding:5px 10px;border-radius:8px;font-size:10.5px;font-weight:700;border:none;}
+.gpsbtn:hover{background:#bfdbfe;}
+.ssb{width:100%;background:var(--gd);color:#fff;padding:13px;border-radius:10px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;transition:background .2s;border:none;}
+.ssb:hover{background:var(--gm);}
+
+/* ── MODALS ── */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:5vh 16px 16px;backdrop-filter:blur(4px);overflow-y:auto;}
+.mbg.show{display:flex;}
+.mbox{background:var(--wh);border-radius:22px;width:100%;box-shadow:0 25px 60px rgba(0,0,0,.2);border:1px solid var(--bdr);margin:auto;}
+.mbox.sm{max-width:500px;}
+.mbox.lg{max-width:720px;}
+.mh{padding:20px 24px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;background:#faf8f3;border-radius:22px 22px 0 0;}
+.mh h3{font-family:'DM Serif Display',serif;font-size:20px;color:var(--gd);}
+.mcl{color:var(--txm);font-size:18px;font-weight:700;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.mcl:hover{background:rgba(30,58,15,.07);color:var(--tx);}
+.mbdy{padding:22px;}
+.fg{display:grid;gap:11px;}
+.fg.g2{grid-template-columns:1fr 1fr;}
+.fgrp{display:flex;flex-direction:column;gap:5px;}
+.flbl{font-size:10.5px;font-weight:700;color:var(--txm);text-transform:uppercase;letter-spacing:.05em;}
+.finp{width:100%;border:1.5px solid var(--bdr);border-radius:10px;padding:9px 12px;font-size:13px;background:rgba(30,58,15,.04);outline:none;transition:border .2s;color:var(--tx);}
+.finp:focus{border-color:var(--gm);}
+.svbtn{width:100%;background:var(--gm);color:#fff;padding:12px;border-radius:10px;font-size:13px;font-weight:700;margin-top:14px;transition:background .2s;border:none;}
+.svbtn:hover{background:var(--gd);}
+
+/* ── AGENT MODAL CONTENT ── */
+.agload{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;gap:14px;text-align:center;}
+.agspin{width:52px;height:52px;border:3px solid var(--gp);border-top-color:var(--gm);border-radius:50%;animation:spin 1s linear infinite;}
+.agres{background:#faf8f3;border:1px solid var(--bdr);padding:24px;border-radius:16px;}
+.agbadge{font-size:11px;font-weight:700;color:var(--gm);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.agcl{width:100%;margin-top:18px;background:var(--gd);color:#fff;padding:13px;border-radius:13px;font-size:13px;font-weight:700;transition:background .2s;border:none;}
+.agcl:hover{background:var(--gm);}
+.mdh3{font-size:14.5px;font-weight:900;color:var(--gd);margin-top:16px;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.mdh3::before{content:'';display:inline-block;width:5px;height:14px;background:var(--gm);border-radius:9px;flex-shrink:0;}
+.mdli{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;}
+.mdli::before{content:'•';color:var(--gm);font-weight:700;font-size:17px;line-height:1;margin-top:-2px;flex-shrink:0;}
+.mdli span{font-size:13px;color:rgba(24,32,15,.8);line-height:1.6;flex:1;}
+.mdp{font-size:13px;color:rgba(24,32,15,.8);margin-bottom:7px;line-height:1.6;}
+
+/* ── CHAT ── */
+#chat-win{position:fixed;bottom:82px;right:22px;width:340px;background:var(--wh);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.14);border:1px solid var(--bdr);display:flex;flex-direction:column;z-index:50;overflow:hidden;transition:all .3s cubic-bezier(.34,1.56,.64,1);transform-origin:bottom right;height:min(580px,calc(100vh - 140px));}
+#chat-win.hidden{transform:scale(0);opacity:0;pointer-events:none;}
+.chh{background:linear-gradient(135deg,var(--gd),var(--gm));padding:14px 16px;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.chhi{display:flex;align-items:center;gap:10px;}
+.chbic{background:rgba(255,255,255,.18);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.chnm{font-family:'DM Serif Display',serif;font-size:17px;}
+.chst{font-size:9.5px;opacity:.75;}
+.chxcl{background:rgba(255,255,255,.13);color:#fff;padding:6px;border-radius:8px;font-size:15px;font-weight:700;transition:background .2s;}
+.chxcl:hover{background:rgba(255,255,255,.22);}
+#chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:rgba(250,248,243,.4);}
+.cm{display:flex;}
+.cm.u{justify-content:flex-end;}
+.cb{max-width:84%;padding:10px 13px;border-radius:14px;font-size:12.5px;line-height:1.55;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.cb.b{background:var(--wh);border:1px solid var(--bdr);color:var(--tx);border-radius:14px 14px 14px 3px;}
+.cb.u{background:var(--gm);color:#fff;border-radius:14px 14px 3px 14px;}
+.chtyp{font-size:11.5px;color:var(--txm);font-weight:700;font-style:italic;padding:0 3px;}
+.chinpw{padding:10px 12px;background:var(--wh);border-top:1px solid var(--bdr);display:flex;align-items:flex-end;gap:7px;flex-shrink:0;}
+.chta{flex:1;background:rgba(30,58,15,.04);border:1.5px solid var(--bdr);border-radius:18px;padding:9px 13px;font-size:12.5px;outline:none;resize:none;min-height:38px;max-height:90px;font-family:'Sora',sans-serif;transition:border .2s;}
+.chta:focus{border-color:var(--gm);}
+.chsend{width:38px;height:38px;background:var(--gd);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s;border:none;font-size:16px;}
+.chsend:hover:not(:disabled){background:var(--gm);}
+.chsend:disabled{opacity:.45;cursor:not-allowed;}
+.chmic{width:38px;height:38px;border-radius:50%;background:rgba(30,58,15,.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;border:none;}
+.chmic.on{background:var(--red);color:#fff;animation:pu .9s infinite;}
+#chat-fab{position:fixed;bottom:22px;right:22px;width:54px;height:54px;background:linear-gradient(135deg,var(--gm),var(--gd));color:#fff;border-radius:50%;display:none;align-items:center;justify-content:center;box-shadow:0 7px 22px rgba(30,58,15,.38);z-index:50;border:none;font-size:26px;transition:transform .2s;}
+#chat-fab:hover{transform:scale(1.09);}
+#chat-fab.show{display:flex;}
+.fabdot{position:absolute;top:1px;right:1px;width:13px;height:13px;background:var(--red);border:2px solid #fff;border-radius:50%;}
+
+/* ── MISC ── */
+.row-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.addbtn{display:flex;align-items:center;gap:5px;background:var(--blue);color:#fff;padding:7px 14px;border-radius:10px;font-size:12.5px;font-weight:700;border:none;transition:background .2s;}
+.addbtn:hover{background:var(--bluep);color:var(--blue);}
+.clbtn{display:flex;align-items:center;gap:5px;background:#fee2e2;color:#991b1b;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:700;border:none;transition:background .2s;}
+.clbtn:hover{background:#fecaca;}
+.empty{background:var(--wh);border:1px solid var(--bdr);border-radius:18px;padding:44px;text-align:center;}
+.emptyi{font-size:44px;opacity:.18;margin-bottom:10px;}
+.emptyt{font-size:15px;font-weight:700;color:var(--gd);}
+.ftxt{text-align:center;padding:20px 0;margin-top:28px;font-size:10.5px;color:var(--txm);font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-top:1px solid rgba(30,58,15,.05);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  #topbar{display:none!important;}
+  #mob-top{display:flex;}
+  #sidebar{transform:translateX(-100%);}
+  #sidebar.mob-open{transform:translateX(0);}
+  #topbar,#content{margin-left:0!important;}
+  #content{padding:16px;}
+  .g13,.g3{grid-template-columns:1fr 1fr;}
+  .g4{grid-template-columns:1fr 1fr;}
+  .yt-grid{grid-template-columns:1fr;}
+  .hc{flex-direction:column;}
+  .hci{width:100%;height:150px;}
+  .fg.g2{grid-template-columns:1fr;}
+  #chat-win{width:calc(100vw - 28px);}
+}
+@media(max-width:440px){
+  .g13,.g3,.g2{grid-template-columns:1fr;}
+  .g4{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-wrap">
+  <div class="login-card">
+    <div class="login-head">
+      <h1 id="lh1">Farm Rakshak</h1>
+      <p id="lh2">Livestock Intelligence Hub</p>
+    </div>
+    <div class="login-body">
+      <p class="lerr" id="lerr">Invalid credentials.</p>
+      <input class="li" type="tel" id="lph" value="1234567890" placeholder="Mobile Number"/>
+      <input class="li" type="password" id="lpw" value="Password" placeholder="Password"/>
+      <button class="lb" id="lbtn">Login</button>
+    </div>
+  </div>
+  <p class="ldemo">Demo: 1234567890 / Password</p>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="mob-overlay"></div>
+  <aside id="sidebar">
+    <div class="sb-head">
+      <span class="sb-logo" id="sbl">Farm Rakshak</span>
+      <button class="sb-tog" id="sbtog">☰</button>
+    </div>
+    <nav class="sb-nav">
+      <button class="nb on" data-tab="dashboard"><span class="ni">🏠</span><span class="nb-lbl" id="nl0">Dashboard</span></button>
+      <button class="nb" data-tab="herd"><span class="ni">🐄</span><span class="nb-lbl" id="nl1">Herd Records</span></button>
+      <button class="nb" data-tab="diagnosis"><span class="ni">🔬</span><span class="nb-lbl" id="nl2">Disease Vision AI</span></button>
+      <button class="nb" data-tab="thermal"><span class="ni">🌡️</span><span class="nb-lbl" id="nl3">Thermal Vision AI</span></button>
+      <button class="nb" data-tab="medicine"><span class="ni">💊</span><span class="nb-lbl" id="nl4">Medicine Vision AI</span></button>
+      <div class="nav-hr"></div>
+      <button class="nb" data-tab="history"><span class="ni">📁</span><span class="nb-lbl" id="nl5">Diagnosis Log</span></button>
+      <button class="nb" data-tab="settings"><span class="ni">⚙️</span><span class="nb-lbl" id="nl6">Settings</span></button>
+      <button class="nb" id="lout"><span class="ni">🚪</span><span class="nb-lbl" id="nl7">Logout</span></button>
+    </nav>
+  </aside>
+  <div id="topbar">
+    <div id="tbt">Dashboard</div>
+    <div class="tb-r">
+      <button class="lang-btn" id="langbtn">🌐 <span id="langlbl">हिंदी</span></button>
+      <div class="av" id="userav">R</div>
+    </div>
+  </div>
+  <div id="mob-top">
+    <span class="mob-logo" id="moblogo">Farm Rakshak</span>
+    <button class="mob-mb" id="mobmenu">☰</button>
+  </div>
+  <div id="content">
+    <div class="c-inner" id="page"></div>
+    <div class="ftxt" id="ftxt">Developed and maintained by Cosmic Titans</div>
+  </div>
+</div>
+
+<!-- AGENT MODAL -->
+<div class="mbg" id="agmod">
+  <div class="mbox lg">
+    <div class="mh"><h3>✨ <span id="agmtitle">AI Agent</span></h3><button class="mcl" id="agmclose">✕</button></div>
+    <div class="mbdy" id="agmbody"></div>
+  </div>
+</div>
+
+<!-- HERD MODAL -->
+<div class="mbg" id="hrdmod">
+  <div class="mbox sm">
+    <div class="mh"><h3>Add Livestock Record</h3><button class="mcl" id="hrmclose">✕</button></div>
+    <div class="mbdy">
+      <form id="addform">
+        <div class="fg g2">
+          <div class="fgrp"><label class="flbl">Record Type</label>
+            <select class="finp" id="ntype"><option value="Individual">Individual Animal</option><option value="Batch">Herd Batch</option></select>
+          </div>
+          <div class="fgrp"><label class="flbl">Tag ID / Batch Name</label>
+            <input class="finp" id="ntag" placeholder="e.g. C-102" required/>
+          </div>
+        </div>
+        <div class="fg g2" style="margin-top:10px;">
+          <div class="fgrp"><label class="flbl">Breed</label><input class="finp" id="nbreed" placeholder="e.g. Jersey" required/></div>
+          <div class="fgrp"><label class="flbl">Avg Age (Months)</label><input class="finp" type="number" id="nage" required/></div>
+        </div>
+        <div class="fgrp" id="qtyg" style="margin-top:10px;display:none;"><label class="flbl">Quantity</label><input class="finp" type="number" id="nqty" min="2" value="5"/></div>
+        <div class="fg g2" style="margin-top:10px;">
+          <div class="fgrp"><label class="flbl">Last Vaccination Date</label><input class="finp" type="date" id="nvd"/></div>
+          <div class="fgrp"><label class="flbl">Vaccine Name</label><input class="finp" id="nvn" placeholder="e.g. FMD Protect"/></div>
+        </div>
+        <button type="submit" class="svbtn">Save Record</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div id="chat-win" class="hidden">
+  <div class="chh">
+    <div class="chhi"><div class="chbic">🤖</div><div><div class="chnm" id="chnm">Farm Rakshak AI</div><div class="chst">Online &amp; Ready to Help</div></div></div>
+    <button class="chxcl" id="chxcl">✕</button>
+  </div>
+  <div id="chat-msgs"></div>
+  <div class="chinpw">
+    <button class="chmic" id="chmic">🎤</button>
+    <textarea class="chta" id="chinp" placeholder="Ask me anything…" rows="1"></textarea>
+    <button class="chsend" id="chsend">➤</button>
+  </div>
+</div>
+<button id="chat-fab"><span class="fabdot"></span>🤖</button>
+
+<script>
+// ══════════════════════════════════════════
+// ADD YOUR GEMINI API KEY HERE:
+const APIKEY = "YOUR_GEMINI_API_KEY_HERE";
+// Get your free API key from: https://aistudio.google.com/app/apikey
+// ══════════════════════════════════════════
+
+const GMURL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${APIKEY}`;
+
+const S = {
+  lang:'en', tab:'dashboard', col:false,
+  user:{ name:'Rajesh Singh', loc:'Mandi, HP', lat:31.5811, lon:76.9182 },
+  herd:[
+    {id:'C-101',type:'Individual',breed:'Holstein Friesian',age:36,qty:1,vd:'2025-10-15',vn:'FMD Protect',status:'Healthy'},
+    {id:'B-204',type:'Batch',breed:'Jersey',age:14,qty:12,vd:'2025-11-20',vn:'LSD Shield',status:'Under Observation'},
+  ],
+  hist:[], wx:{temp:'--',cond:'Loading…',hum:'--',em:'⛅',warn:'',inf:''}, alerts:[],
+  mort:{dead:'',total:'150',rate:'0.00'}, fcr:{feed:'',weight:'',ratio:'0.00'},
+  b64:null, mime:'', prev:null, catId:'', desc:'', res:null, busy:false,
+  chatH:[{r:'bot',t:'Namaste! I am Farm Rakshak AI. Ask me anything about your herd, weather, or farming tips.'}],
+  chatBusy:false, chatListen:false, recog:null, listenOn:false,
+};
+
+const TR={
+  en:{app:'Farm Rakshak',sub:'Livestock Intelligence Hub',db:'Dashboard',hd:'Herd Records',di:'Disease Vision AI',th:'Thermal Vision AI',me:'Medicine Vision AI',hist:'Diagnosis Log',se:'Settings',lo:'Logout',tc:'Total Headcount',uo:'Under Observation',hc:'Healthy Cattle',ra:'Live Threat Alerts',or:'Environmental Threat Radar',ors:'Scanning live weather & location for biological risks',mct:'Medicine Interaction Scanner',mcs:'Scan labels to check safety & contraindications',tt:'Thermal Camera Scan',ts:'Detect fever & inflammation via heat signatures',ab:'Analyze External Disease',atb:'Analyze Thermal Scan',gt:'Auto-Generate Treatment Plan',wa:'Weather Pre-Alert',sp:'Symptoms & Details (Optional)',sa:'Select Animal Record',agt:'Analytical AI Agents',af:'Feed Optimizer',afs:'Auto-calculate optimal diet',av:'Smart Vaccination',avs:'Auto-generate vax schedule',aw:'Weather-to-Action',aws:'Auto-generate mitigation plan',as:'Scheme Matcher',ass:'Auto-find govt subsidies',gen:'AI is processing real-time data…',cl:'Close Report',rv:'Recommended Video Guides',wy:'Watch on YouTube',ac:'Analytics & Calculators',hs:'Herd Health Score',mc:'Mortality Ratio',fc:'Feed Conversion Ratio (FCR)',cb:'Calculate',td:'Total Deaths',th2:'Total Herd',tf:'Total Feed (kg)',wg:'Weight Gain (kg)',ex:'Excellent Condition',mo:'Moderate Health',cr:'Critical Warning',dev:'Developed and maintained by Cosmic Titans',up:'Upload Animal Photo',ut:'Upload Thermal Image',um:'Upload Medicine Label'},
+  hi:{app:'फार्म रक्षक',sub:'पशुधन बुद्धिमत्ता केंद्र',db:'डैशबोर्ड',hd:'पशु रिकॉर्ड',di:'रोग विजन एआई',th:'थर्मल विजन एआई',me:'दवा विजन एआई',hist:'निदान लॉग',se:'सेटिंग्स',lo:'लॉग आउट',tc:'कुल पशु',uo:'निगरानी में',hc:'स्वस्थ पशु',ra:'लाइव खतरा अलर्ट',or:'पर्यावरण खतरा रडार',ors:'जैविक जोखिमों के लिए लाइव मौसम स्कैनिंग',mct:'दवा इंटरैक्शन स्कैनर',mcs:'सुरक्षा की जांच के लिए लेबल स्कैन करें',tt:'थर्मल कैमरा स्कैन',ts:'गर्मी के संकेतों से बुखार और सूजन का पता लगाएं',ab:'रोग का विश्लेषण करें',atb:'थर्मल विश्लेषण करें',gt:'उपचार योजना स्वतः उत्पन्न करें',wa:'मौसम पूर्व-चेतावनी',sp:'लक्षण और विवरण (वैकल्पिक)',sa:'पशु का रिकॉर्ड चुनें',agt:'विश्लेषणात्मक एआई एजेंट',af:'फ़ीड अनुकूलक',afs:'इष्टतम आहार की स्वतः गणना',av:'स्मार्ट टीकाकरण',avs:'टीकाकरण अनुसूची स्वतः उत्पन्न करें',aw:'मौसम से कार्रवाई',aws:'बचाव योजना स्वतः उत्पन्न करें',as:'योजना मैचर',ass:'सरकारी सब्सिडी स्वतः खोजें',gen:'एआई रीयल-टाइम डेटा संसाधित कर रहा है…',cl:'रिपोर्ट बंद करें',rv:'अनुशंसित वीडियो गाइड',wy:'YouTube पर देखें',ac:'एनालिटिक्स और कैलकुलेटर',hs:'पशुधन स्वास्थ्य स्कोर',mc:'मृत्यु दर',fc:'फ़ीड रूपांतरण अनुपात (FCR)',cb:'गणना करें',td:'कुल मौतें',th2:'कुल पशु',tf:'कुल चारा (किलो)',wg:'वजन वृद्धि (किलो)',ex:'उत्कृष्ट स्थिति',mo:'मध्यम स्वास्थ्य',cr:'गंभीर चेतावनी',dev:'Cosmic Titans द्वारा विकसित और अनुरक्षित',up:'पशु की फोटो अपलोड करें',ut:'थर्मल छवि अपलोड करें',um:'दवा का लेबल अपलोड करें'},
+};
+const t = k => TR[S.lang][k] || k;
+
+// ── LOGIN ──
+document.getElementById('lbtn').onclick = login;
+document.getElementById('lph').onkeydown = e => e.key==='Enter'&&login();
+document.getElementById('lpw').onkeydown = e => e.key==='Enter'&&login();
+
+function login(){
+  const ph=document.getElementById('lph').value.trim();
+  const pw=document.getElementById('lpw').value.trim();
+  const err=document.getElementById('lerr');
+  if(ph==='1234567890'&&pw==='Password'){
+    document.getElementById('login-wrap').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('chat-fab').classList.add('show');
+    err.style.display='none';
+    boot();
+  } else {
+    err.style.display='block';
+  }
+}
+
+function boot(){
+  setupSidebar(); setupMobile(); setupTopbar();
+  setupModals(); setupChat(); initSpeech();
+  fetchWeather(); renderPage();
+}
+
+// ── SIDEBAR ──
+function setupSidebar(){
+  document.getElementById('sbtog').onclick=()=>{
+    S.col=!S.col;
+    document.getElementById('sidebar').classList.toggle('col',S.col);
+    document.getElementById('topbar').classList.toggle('col',S.col);
+    document.getElementById('content').classList.toggle('col',S.col);
+  };
+  document.querySelectorAll('.nb[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  document.getElementById('lout').onclick=()=>{
+    document.getElementById('app').style.display='none';
+    document.getElementById('login-wrap').style.display='flex';
+    document.getElementById('chat-fab').classList.remove('show');
+    document.getElementById('chat-win').classList.add('hidden');
+    S.tab='dashboard'; clearV();
+  };
+}
+
+function setupMobile(){
+  document.getElementById('mobmenu').onclick=()=>{
+    document.getElementById('sidebar').classList.add('mob-open');
+    document.getElementById('mob-overlay').classList.add('on');
+  };
+  document.getElementById('mob-overlay').onclick=()=>{
+    document.getElementById('sidebar').classList.remove('mob-open');
+    document.getElementById('mob-overlay').classList.remove('on');
+  };
+}
+
+function setTab(tab){
+  S.tab=tab; clearV();
+  document.querySelectorAll('.nb[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.getElementById('sidebar').classList.remove('mob-open');
+  document.getElementById('mob-overlay').classList.remove('on');
+  const ttls={dashboard:t('db'),herd:t('hd'),diagnosis:t('di'),thermal:t('th'),medicine:t('me'),history:t('hist'),settings:t('se')};
+  document.getElementById('tbt').textContent=ttls[tab]||tab;
+  renderPage();
+}
+
+function setupTopbar(){
+  document.getElementById('langbtn').onclick=()=>{
+    S.lang=S.lang==='en'?'hi':'en';
+    document.getElementById('langlbl').textContent=S.lang==='en'?'हिंदी':'English';
+    updateTxt(); renderPage();
+  };
+}
+
+function updateTxt(){
+  document.getElementById('sbl').textContent=t('app');
+  document.getElementById('moblogo').textContent=t('app');
+  document.getElementById('chnm').textContent=t('app')+' AI';
+  document.getElementById('ftxt').textContent=t('dev');
+  document.getElementById('lh1').textContent=t('app');
+  document.getElementById('lh2').textContent=t('sub');
+  ['db','hd','di','th','me','hist','se','lo'].forEach((k,i)=>{
+    const el=document.getElementById('nl'+i);
+    if(el) el.textContent=t(k);
+  });
+}
+
+// ── WEATHER ──
+async function fetchWeather(){
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${S.user.lat}&longitude=${S.user.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`);
+    const d=await r.json();
+    if(d?.current){
+      const {temperature_2m:tmp,relative_humidity_2m:hum,wind_speed_10m:wind,weather_code:wc}=d.current;
+      let cond='Clear Sky',em='☀️';
+      if(wc>0&&wc<=3){cond='Partly Cloudy';em='⛅';}
+      else if(wc>3&&wc<=48){cond='Foggy';em='🌫️';}
+      else if(wc>48&&wc<=67){cond='Raining';em='🌧️';}
+      else if(wc>80){cond='Stormy';em='⛈️';}
+      if(S.lang==='hi'){const m={'Clear Sky':'साफ आसमान','Partly Cloudy':'आंशिक रूप से बादल','Foggy':'कोहरा','Raining':'बारिश','Stormy':'तूफान'};cond=m[cond]||cond;}
+      let warn=S.lang==='hi'?'पशुओं के लिए स्थितियां अनुकूल हैं।':'Conditions optimal for livestock.';
+      let inf=S.lang==='hi'?'कम संक्रमण जोखिम।':'Low infection spread risk.';
+      let alerts=[];
+      if(tmp>30&&hum>65){
+        warn=S.lang==='hi'?'उच्च गर्मी तनाव जोखिम। छाया और ठंडा पानी सुनिश्चित करें।':'High Heat Stress Risk. Ensure shade & chilled water.';
+        inf=S.lang==='hi'?'टिक जनित रोगों का खतरा।':'High risk for tick-borne diseases (Theileriosis).';
+        alerts.push({id:1,type:'Tick Vector Alert',det:`Temp > 30°C in ${S.user.loc}. Spray acaricides.`,sev:'High'});
+      } else if(tmp<15){
+        warn=S.lang==='hi'?'ठंडी हवा का जोखिम।':'Cold Draft Risk. Provide dry bedding for calves.';
+        inf=S.lang==='hi'?'निमोनिया का जोखिम।':'Risk of pneumonia and respiratory infections.';
+        alerts.push({id:2,type:'Hypothermia Risk',det:'Temp dropping. Secure calf enclosures.',sev:'Medium'});
+      }
+      if(hum>80){
+        inf=S.lang==='hi'?'फंगल संक्रमण का खतरा।':'High risk of fungal spread and Hoof Rot.';
+        alerts.push({id:3,type:'Hoof Rot / FMD Spread',det:`Humidity at ${Math.round(hum)}%. Keep ground dry.`,sev:'High'});
+      }
+      if(!alerts.length) alerts.push({id:4,type:'All Clear',det:'No immediate severe environmental threats detected.',sev:'Low'});
+      S.wx={temp:Math.round(tmp),hum:Math.round(hum),wind:Math.round(wind),cond,em,warn,inf};
+      S.alerts=alerts;
+      if(S.tab==='dashboard') renderPage();
+    }
+  }catch(e){}
+}
+
+// ── ROUTER ──
+function renderPage(){
+  const el=document.getElementById('page');
+  el.style.opacity='0';
+  setTimeout(()=>{
+    el.innerHTML='';
+    const map={dashboard:drawDB,herd:drawHerd,diagnosis:drawDiag,thermal:drawTherm,medicine:drawMed,history:drawHist,settings:drawSets};
+    if(map[S.tab]) map[S.tab](el);
+    el.style.transition='opacity .3s';
+    el.style.opacity='1';
+  },50);
+}
+
+// ── DASHBOARD ──
+function drawDB(el){
+  const tot=S.herd.reduce((a,c)=>a+c.qty,0);
+  const sick=S.herd.filter(r=>r.status!=='Healthy').reduce((a,c)=>a+c.qty,0);
+  let hs=tot>0?Math.round(((tot-sick)/tot)*100):0;
+  if(S.wx.temp>30)hs-=5; if(S.wx.hum>80)hs-=5; hs=Math.max(0,hs);
+  const hsc=hs>85?'var(--gm)':hs>70?'var(--amb)':'var(--red)';
+  const hsl=hs>85?t('ex'):hs>70?t('mo'):t('cr');
+  const wxBad=S.wx.temp>30||S.wx.temp<15||S.wx.hum>80;
+  const hasH=S.alerts.some(a=>a.sev==='High'), hasM=S.alerts.some(a=>a.sev==='Medium');
+
+  el.innerHTML=`
+  <div class="g g13" style="margin-bottom:14px;">
+    <div class="wx-hero">
+      <div class="wx-l">
+        <div class="wx-em">${S.wx.em}</div>
+        <div>
+          <div class="wx-tmp">${S.wx.temp}<span>°C</span></div>
+          <div class="wx-cond">${S.wx.cond} · ${S.user.loc}</div>
+        </div>
+      </div>
+      <div class="wx-r">
+        <div class="wx-pill"><div class="wx-pl">☀️ ${t('wa')}</div><div class="wx-pv">${S.wx.warn||'Loading…'}</div></div>
+        <div class="wx-pill ${wxBad?'danger':''}"><div class="wx-pl">🛡️ Infection Pre-Alert</div><div class="wx-pv">${S.wx.inf||'Loading…'}</div></div>
+      </div>
+    </div>
+    <div class="radar">
+      <div class="r-grid"></div>
+      <div class="r-ring l"></div><div class="r-ring s"></div>
+      <div class="r-spin"></div>
+      ${hasH?'<div class="r-dot" style="width:10px;height:10px;background:var(--red);top:35%;left:65%;box-shadow:0 0 10px red;"></div>':''}
+      ${hasM?'<div class="r-dot" style="width:8px;height:8px;background:var(--amb);top:60%;left:30%;box-shadow:0 0 10px orange;animation-delay:.3s;"></div>':''}
+      <div class="r-foot"><div class="r-title">🎯 ${t('or')}</div><div class="r-sub">${t('ors')}</div></div>
+    </div>
+  </div>
+
+  <div class="g g4" style="margin-bottom:14px;">
+    <div class="card scard"><div class="si" style="background:#dbeafe;">🐄</div><div class="sn">${tot}</div><div class="sl">${t('tc')}</div></div>
+    <div class="card scard"><div class="si" style="background:#fef3c7;">⚠️</div><div class="sn">${sick}</div><div class="sl">${t('uo')}</div></div>
+    <div class="card scard"><div class="si" style="background:#d1fae5;">🛡️</div><div class="sn">${tot-sick}</div><div class="sl">${t('hc')}</div></div>
+    <div class="card scard"><div class="si" style="background:#fee2e2;">📍</div><div class="sn">${S.alerts.length}</div><div class="sl">${t('ra')}</div></div>
+  </div>
+
+  <div class="sec-hd">📊 ${t('ac')}</div>
+  <div class="g g3" style="margin-bottom:14px;">
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden;">
+      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--gm),var(--gl));"></div>
+      <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--txm);margin:14px 0;">${t('hs')}</div>
+      <div class="hr-w">
+        <svg class="hr-svg" viewBox="0 0 36 36"><path fill="none" stroke="var(--gm)" stroke-width="3" stroke-dasharray="${hs},100" d="M18 2.0845 a15.9155 15.9155 0 0 1 0 31.831 a15.9155 15.9155 0 0 1 0-31.831"/></svg>
+        <div class="hr-n">${hs}</div>
+      </div>
+      <p style="font-size:11.5px;font-weight:700;color:${hsc};margin-top:10px;">${hsl}</p>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:3px;">🎯 ${t('mc')}</div>
+      <p style="font-size:11px;color:var(--txm);margin-bottom:10px;">Calculate livestock death rate</p>
+      <div style="display:flex;flex-direction:column;gap:7px;flex:1;">
+        <input class="ci" type="number" id="md" placeholder="${t('td')}" value="${S.mort.dead}"/>
+        <input class="ci" type="number" id="mt" placeholder="${t('th2')}" value="${S.mort.total}"/>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+        <button class="cbtn" id="mcb" style="background:var(--red);">${t('cb')}</button>
+        <div class="cres" style="color:var(--red);" id="mr">${S.mort.rate}%</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:3px;">🌾 ${t('fc')}</div>
+      <p style="font-size:11px;color:var(--txm);margin-bottom:10px;">Measure feed efficiency</p>
+      <div style="display:flex;flex-direction:column;gap:7px;flex:1;">
+        <input class="ci" type="number" id="ff" placeholder="${t('tf')}" value="${S.fcr.feed}"/>
+        <input class="ci" type="number" id="fw" placeholder="${t('wg')}" value="${S.fcr.weight}"/>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+        <button class="cbtn" id="fcb" style="background:var(--amb);">${t('cb')}</button>
+        <div class="cres" style="color:var(--amb);" id="fr">${S.fcr.ratio}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-hd">✨ ${t('agt')}</div>
+  <div class="ag-grid" style="margin-bottom:14px;">
+    <div class="ag-card" data-ag="feed"><div class="ag-ic" style="background:#d1fae5;">🌾</div><div class="ag-t">${t('af')}</div><div class="ag-s">${t('afs')}</div></div>
+    <div class="ag-card" data-ag="vax"><div class="ag-ic" style="background:#dbeafe;">💉</div><div class="ag-t">${t('av')}</div><div class="ag-s">${t('avs')}</div></div>
+    <div class="ag-card" data-ag="weather"><div class="ag-ic" style="background:#fef3c7;">🌤️</div><div class="ag-t">${t('aw')}</div><div class="ag-s">${t('aws')}</div></div>
+    <div class="ag-card" data-ag="scheme"><div class="ag-ic" style="background:#f3e8ff;">🏛️</div><div class="ag-t">${t('as')}</div><div class="ag-s">${t('ass')}</div></div>
+  </div>
+
+  <div class="card">
+    <div style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--gd);margin-bottom:12px;">🚨 ${t('ra')}</div>
+    <div class="g g2">
+      ${S.alerts.map(a=>`<div class="ali ${a.sev}"><div class="alt ${a.sev}">${a.type}</div><div class="ald">${a.det}</div></div>`).join('')}
+    </div>
+  </div>`;
+
+  document.getElementById('mcb').onclick=()=>{
+    const d=+document.getElementById('md').value||0,tot2=+document.getElementById('mt').value||1;
+    const r=((d/tot2)*100).toFixed(2);S.mort={dead:d,total:tot2,rate:r};document.getElementById('mr').textContent=r+'%';
+  };
+  document.getElementById('fcb').onclick=()=>{
+    const f=+document.getElementById('ff').value||0,w=+document.getElementById('fw').value||1;
+    const r=(f/w).toFixed(2);S.fcr={feed:f,weight:w,ratio:r};document.getElementById('fr').textContent=r;
+  };
+  document.querySelectorAll('.ag-card[data-ag]').forEach(c=>c.onclick=()=>runAgent(c.dataset.ag));
+}
+
+// ── VISION HELPERS ──
+function clearV(){ S.b64=null;S.mime='';S.prev=null;S.catId='';S.desc='';S.res=null;S.busy=false; }
+
+function doUpload(file,cb){
+  if(!file)return;
+  S.prev=URL.createObjectURL(file); S.mime=file.type;
+  const r=new FileReader();
+  r.onloadend=()=>{S.b64=r.result.split(',')[1];if(cb)cb();};
+  r.readAsDataURL(file);
+}
+
+function anSel(){
+  return`<select class="sel" id="vcat"><option value="">-- ${t('sa')} --</option>${S.herd.map(r=>`<option value="${r.id}" ${S.catId===r.id?'selected':''}>${r.id} - ${r.breed} (${r.vn})</option>`).join('')}</select>`;
+}
+
+function ytHtml(qs){
+  if(!qs||!qs.length)return'';
+  const imgs=['https://images.unsplash.com/photo-1596733430284-f7437764b1a9?w=400&q=80','https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=400&q=80','https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=400&q=80'];
+  return`<div class="yt-sec"><h4>▶️ ${t('rv')}</h4><div class="yt-grid">${qs.map((q,i)=>`<a class="yt-card" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><div class="yt-tb"><img src="${imgs[i%3]}" alt="" loading="lazy"/><div class="yt-ov"><div class="yt-pl">▶️</div></div></div><div class="yt-inf"><div class="yt-ttl">${q}</div><div class="yt-wl">🎯 ${t('wy')}</div></div></a>`).join('')}</div></div>`;
+}
+
+async function callVision(prompt,schema){
+  const body={contents:[{role:'user',parts:[{text:prompt},{inlineData:{mimeType:S.mime||'image/jpeg',data:S.b64}}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema}};
+  const r=await fetch(GMURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){
+    const errorData = await r.json().catch(() => ({}));
+    throw new Error(`HTTP ${r.status}: ${errorData.error?.message || 'API request failed'}`);
+  }
+  const d=await r.json();
+  const txt=d.candidates?.[0]?.content?.parts?.[0]?.text;
+  if(!txt) throw new Error('Empty response from API');
+  return JSON.parse(txt.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim());
+}
+
+// ── DIAGNOSIS ──
+function drawDiag(el){
+  el.innerHTML=`<div class="panel"><div class="ph" style="background:#f0f9ff;"><div class="pic" style="background:#dbeafe;">🔬</div><div><div class="pt" style="color:var(--blue);">${t('di')}</div></div>${S.prev?'<button class="pcl" id="dcl">✕</button>':''}</div><div class="pb">${anSel()}<input type="file" id="dfile" accept="image/*" style="display:none;"/><div class="uz ${S.prev?'f':''}" id="dzone">${S.prev?`<img src="${S.prev}" alt=""/>`:`<div class="uic">📷</div><div class="ul">${t('up')}</div>`}</div><div class="tf-row"><input type="text" class="txt" id="ddesc" placeholder="${t('sp')}" value="${S.desc}"/><button class="mic-b" id="dmic">🎤</button></div><p class="emsg" id="derr"></p><button class="ab g" id="dbtn" ${!S.prev||S.busy?'disabled':''}>${S.busy?'Analyzing…':t('ab')}</button><div id="dres">${S.res&&S.res.disease?buildDRes(S.res):''}</div></div></div>`;
+  document.getElementById('dzone').onclick=()=>document.getElementById('dfile').click();
+  document.getElementById('dfile').onchange=e=>{doUpload(e.target.files[0],()=>{S.res=null;renderPage();});};
+  if(document.getElementById('dcl')) document.getElementById('dcl').onclick=()=>{clearV();renderPage();};
+  document.getElementById('vcat').onchange=e=>S.catId=e.target.value;
+  document.getElementById('ddesc').oninput=e=>S.desc=e.target.value;
+  document.getElementById('dmic').onclick=()=>toggleListen(v=>{S.desc=v;const i=document.getElementById('ddesc');if(i)i.value=v;});
+  document.getElementById('dbtn').onclick=doDisease;
+}
+
+async function doDisease(){
+  if(!S.b64){showErr('derr','Upload an image first.');return;}
+  if(!APIKEY){showErr('derr','⚠️ Add your Gemini API key in the source code (const APIKEY = "YOUR_KEY")');return;}
+  S.busy=true; renderPage();
+  const an=S.herd.find(r=>r.id===S.catId);
+  const ctx=an?`Breed:${an.breed},Age:${an.age}mo,Vaccine:${an.vn}.`:'General diagnosis.';
+  const p=`Expert veterinary AI. Analyze this livestock image. Symptoms:"${S.desc}". ${ctx} Weather:${S.wx.temp}°C,${S.wx.hum}%hum. Respond in ${S.lang==='hi'?'Hindi':'English'} with short actionable bullet points.`;
+  const schema={type:'OBJECT',properties:{disease:{type:'STRING'},confidence:{type:'INTEGER'},severity:{type:'STRING'},immediateActions:{type:'ARRAY',items:{type:'STRING'}},weatherPrecautions:{type:'ARRAY',items:{type:'STRING'}},productionTips:{type:'ARRAY',items:{type:'STRING'}},videoSearchQueries:{type:'ARRAY',items:{type:'STRING'}}},required:['disease','confidence','severity','immediateActions','weatherPrecautions','productionTips','videoSearchQueries']};
+  try{
+    S.res=await callVision(p,schema);
+    S.hist.unshift({id:Date.now(),catId:S.catId||'Unknown',date:new Date().toLocaleString(),img:S.prev,desc:S.desc,type:'Visual',res:S.res});
+    const dr=document.getElementById('dres');
+    if(dr) dr.innerHTML=buildDRes(S.res);
+  }catch(e){showErr('derr','Analysis failed. Please check your API key.');}
+  finally{S.busy=false;const b=document.getElementById('dbtn');if(b){b.disabled=!S.prev;b.textContent=t('ab');}}
+}
+
+function buildDRes(r){
+  return`<div class="res g"><div class="rti">${r.disease}</div><div class="rsu" style="color:var(--gm);">Confidence: ${r.confidence}% · ${r.severity} Severity</div><div class="rsec"><h4>Step 1: Immediate Actions</h4><ul>${(r.immediateActions||[]).map(a=>`<li>${a}</li>`).join('')}</ul></div><div class="rsec"><h4>Step 2: Weather Precautions</h4><ul>${(r.weatherPrecautions||[]).map(a=>`<li>${a}</li>`).join('')}</ul></div><div class="rsec"><h4>Step 3: Production Tips</h4><ul>${(r.productionTips||[]).map(a=>`<li>${a}</li>`).join('')}</ul></div>${ytHtml(r.videoSearchQueries)}<button class="trtbtn g" id="dtrt">${t('gt')} →</button></div>`;
+}
+
+// ── THERMAL ──
+function drawTherm(el){
+  el.innerHTML=`<div class="panel"><div class="ph" style="background:#fff5f5;"><div class="pic" style="background:rgba(191,60,16,.12);">🌡️</div><div><div class="pt" style="color:var(--red);">${t('tt')}</div><div class="ps">${t('ts')}</div></div>${S.prev?'<button class="pcl" id="tcl">✕</button>':''}</div><div class="pb">${anSel()}<input type="file" id="tfile" accept="image/*" style="display:none;"/><div class="uz t ${S.prev?'f':''}" id="tzone">${S.prev?`<img src="${S.prev}" alt=""/>`:`<div class="uic">🌡️</div><div class="ul">${t('ut')}</div>`}</div><button class="sampbtn" id="tsamp">🌡️ Use Sample Thermal Image</button><p class="emsg" id="terr"></p><button class="ab r" id="tbtn" ${!S.prev||S.busy?'disabled':''}>${S.busy?'Analyzing…':t('atb')}</button><div id="tres">${S.res&&S.res.estimatedTemp?buildTRes(S.res):''}</div></div></div>`;
+  document.getElementById('tzone').onclick=()=>document.getElementById('tfile').click();
+  document.getElementById('tfile').onchange=e=>{doUpload(e.target.files[0],()=>{S.res=null;renderPage();});};
+  if(document.getElementById('tcl')) document.getElementById('tcl').onclick=()=>{clearV();renderPage();};
+  document.getElementById('vcat').onchange=e=>S.catId=e.target.value;
+  document.getElementById('tsamp').onclick=()=>{mkSampleTherm();renderPage();};
+  document.getElementById('tbtn').onclick=doTherm;
+}
+
+function mkSampleTherm(){
+  const c=document.createElement('canvas');c.width=400;c.height=300;
+  const x=c.getContext('2d');
+  const bg=x.createLinearGradient(0,0,400,300);bg.addColorStop(0,'#000033');bg.addColorStop(1,'#003366');
+  x.fillStyle=bg;x.fillRect(0,0,400,300);
+  x.fillStyle='#ffaa00';x.beginPath();x.ellipse(200,150,120,70,0,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(90,120,40,30,.8,0,Math.PI*2);x.fill();
+  const hs=x.createRadialGradient(220,190,0,220,190,50);
+  hs.addColorStop(0,'#fff');hs.addColorStop(.3,'#f00');hs.addColorStop(1,'transparent');
+  x.fillStyle=hs;x.fillRect(150,140,140,100);
+  const url=c.toDataURL('image/jpeg');
+  S.prev=url;S.b64=url.split(',')[1];S.mime='image/jpeg';S.res=null;
+}
+
+async function doTherm(){
+  if(!S.b64){showErr('terr','Upload a thermal image first.');return;}
+  if(!APIKEY){showErr('terr','⚠️ Add your Gemini API key in the source code.');return;}
+  S.busy=true;renderPage();
+  const an=S.herd.find(r=>r.id===S.catId);
+  const ctx=an?`Breed:${an.breed},Age:${an.age}mo.`:'';
+  const p=`Veterinary thermal imaging analyst. Analyze this THERMAL image. ${ctx} Identify high-heat areas (inflammation/fever/mastitis). Ambient:${S.wx.temp}°C. Respond in ${S.lang==='hi'?'Hindi':'English'}.`;
+  const schema={type:'OBJECT',properties:{estimatedTemp:{type:'STRING'},analysis:{type:'STRING'},severity:{type:'STRING'},precautions:{type:'ARRAY',items:{type:'STRING'}},suggestions:{type:'ARRAY',items:{type:'STRING'}},videoSearchQueries:{type:'ARRAY',items:{type:'STRING'}}},required:['estimatedTemp','analysis','severity','precautions','suggestions','videoSearchQueries']};
+  try{
+    S.res=await callVision(p,schema);
+    S.hist.unshift({id:Date.now(),catId:S.catId||'Unknown',date:new Date().toLocaleString(),img:S.prev,desc:'Thermal Scan',type:'Thermal',res:{disease:'Thermal Anomaly',...S.res}});
+    const tr=document.getElementById('tres');if(tr) tr.innerHTML=buildTRes(S.res);
+  }catch(e){showErr('terr','Thermal analysis failed. Check API key.');}
+  finally{S.busy=false;const b=document.getElementById('tbtn');if(b){b.disabled=!S.prev;b.textContent=t('atb');}}
+}
+
+function buildTRes(r){
+  return`<div class="res r"><div class="rti" style="color:var(--red);">${r.estimatedTemp}</div><div class="rsu" style="color:var(--red);">Thermal Anomaly · ${r.severity} Severity</div><div class="rsec"><h4>Analysis</h4><p style="font-size:12.5px;line-height:1.6;">${r.analysis}</p></div><div class="rsec"><h4>Precautions</h4><ul>${(r.precautions||[]).map(a=>`<li>${a}</li>`).join('')}</ul></div><div class="rsec"><h4>Suggestions</h4><ul>${(r.suggestions||[]).map(a=>`<li>${a}</li>`).join('')}</ul></div>${ytHtml(r.videoSearchQueries)}<button class="trtbtn r" id="ttrt">${t('gt')} →</button></div>`;
+}
+
+// ── MEDICINE ──
+function drawMed(el){
+  el.innerHTML=`<div class="panel"><div class="ph" style="background:var(--purp);"><div class="pic" style="background:linear-gradient(135deg,#f3e8ff,#e9d5ff);">💊</div><div><div class="pt" style="color:var(--pur);">${t('mct')}</div><div class="ps">${t('mcs')}</div></div></div><div class="pb"><input type="file" id="mfile" accept="image/*" style="display:none;"/><div class="uz m ${S.prev?'f':''}" id="mzone">${S.prev?`<img src="${S.prev}" alt=""/>`:`<div class="uic">💊</div><div class="ul">${t('um')}</div>`}</div><p class="emsg" id="merr"></p><button class="ab g" id="mbtn" ${!S.prev||S.busy?'disabled':''}>${S.busy?'Scanning…':'Scan Label via Vision AI'}</button><div id="mres">${S.res&&S.res.medName?buildMRes(S.res):''}</div></div></div>`;
+  document.getElementById('mzone').onclick=()=>document.getElementById('mfile').click();
+  document.getElementById('mfile').onchange=e=>{doUpload(e.target.files[0],()=>{S.res=null;renderPage();});};
+  document.getElementById('mbtn').onclick=doMed;
+}
+
+async function doMed(){
+  if(!S.b64){showErr('merr','Upload a medicine label first.');return;}
+  if(!APIKEY){showErr('merr','⚠️ Add your Gemini API key in the source code.');return;}
+  S.busy=true;renderPage();
+  const p=`Veterinary pharmacologist. Read this medicine label. Respond in ${S.lang==='hi'?'Hindi':'English'} with bullet points. Extract: name, primary use, contraindications, dangerous interactions, safety score 1-100.`;
+  const schema={type:'OBJECT',properties:{medName:{type:'STRING'},use:{type:'ARRAY',items:{type:'STRING'}},contraindications:{type:'ARRAY',items:{type:'STRING'}},interactions:{type:'ARRAY',items:{type:'STRING'}},safetyScore:{type:'INTEGER'},videoSearchQueries:{type:'ARRAY',items:{type:'STRING'}}},required:['medName','use','contraindications','interactions','safetyScore','videoSearchQueries']};
+  try{
+    S.res=await callVision(p,schema);
+    const mr=document.getElementById('mres');if(mr) mr.innerHTML=buildMRes(S.res);
+  }catch(e){showErr('merr','Medicine analysis failed.');}
+  finally{S.busy=false;const b=document.getElementById('mbtn');if(b){b.disabled=!S.prev;b.textContent='Scan Label via Vision AI';}}
+}
+
+function buildMRes(r){
+  return`<div class="res pu"><div class="rti" style="color:var(--pur);">${r.medName}</div><div class="rsu" style="color:var(--pur);">Safety Score: ${r.safetyScore}/100</div><div class="rsec"><h4>Primary Use</h4><ul>${(r.use||[]).map(a=>`<li>${a}</li>`).join('')}</ul></div><div class="rsec"><h4 style="color:var(--red);">⚠️ Contraindications</h4><ul>${(r.contraindications||[]).map(a=>`<li>${a}</li>`).join('')}</ul></div><div class="rsec"><h4 style="color:var(--red);">☠️ Dangerous Interactions</h4><ul>${(r.interactions||[]).map(a=>`<li>${a}</li>`).join('')}</ul></div>${ytHtml(r.videoSearchQueries)}</div>`;
+}
+
+// ── HERD ──
+function drawHerd(el){
+  el.innerHTML=`<div class="row-hd"><div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--gd);">${t('hd')}</div><button class="addbtn" id="addbtn">+ Add Record</button></div><div class="tw"><div style="overflow-x:auto;"><table class="ht"><thead><tr><th>ID / Tag</th><th>Breed &amp; Type</th><th>Qty</th><th>Vaccination Record</th><th>Status</th></tr></thead><tbody>${!S.herd.length?`<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--txm);font-size:13px;">No records. Add your first animal.</td></tr>`:''}${S.herd.map(r=>`<tr><td style="font-size:12.5px;font-weight:700;color:var(--gd);">${r.id}</td><td><div style="font-size:12.5px;font-weight:600;">${r.breed}</div><div style="font-size:11px;color:var(--txm);">${r.type} · ${r.age} mo</div></td><td style="font-size:12.5px;">${r.qty}</td><td><div style="font-size:12px;font-weight:700;">${r.vn||'Unknown'}</div><div style="font-size:11px;color:var(--txm);">${r.vd||'Unrecorded'}</div></td><td><span class="bdg ${r.status==='Healthy'?'ok':'w'}">${r.status}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+  document.getElementById('addbtn').onclick=()=>document.getElementById('hrdmod').classList.add('show');
+}
+
+// ── HISTORY ──
+function drawHist(el){
+  el.innerHTML=`<div class="row-hd"><div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--gd);">${t('hist')}</div>${S.hist.length?`<button class="clbtn" id="clhist">🗑 Clear All</button>`:''}</div>${!S.hist.length?`<div class="empty"><div class="emptyi">📁</div><p class="emptyt">No diagnosis records yet.</p></div>`:''}<div style="display:flex;flex-direction:column;gap:11px;">${S.hist.map(h=>`<div class="hc">${h.img?`<img class="hci" src="${h.img}" alt=""/>`:''}<div class="hct"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px;"><div class="hcti">${h.res.disease||h.res.estimatedTemp||'Unknown'}</div><span style="font-size:10px;font-weight:700;color:var(--txm);background:rgba(30,58,15,.05);padding:3px 9px;border-radius:7px;white-space:nowrap;">${h.date}</span></div><div style="font-size:11.5px;font-weight:700;color:var(--blue);">Tag: ${h.catId}${h.type==='Thermal'?'<span style="color:var(--red);margin-left:8px;">(Thermal)</span>':''}</div><div class="hcm"><span class="mb ${h.res.severity==='High'?'sh':'sm'}">⚠️ ${h.res.severity||'Medium'} Severity</span>${h.res.confidence?`<span class="mb cf">✔️ ${h.res.confidence}% Confidence</span>`:''}</div></div></div>`).join('')}</div>`;
+  if(S.hist.length) document.getElementById('clhist').onclick=()=>{S.hist=[];renderPage();};
+}
+
+// ── SETTINGS ──
+function drawSets(el){
+  el.innerHTML=`<div style="max-width:600px;"><div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--gd);margin-bottom:18px;">${t('se')}</div><div class="setcard"><div style="margin-bottom:16px;"><span class="slbl">Farmer Name</span><div class="sinpw"><span class="sico">👤</span><input class="sinp" id="sname" value="${S.user.name}"/></div></div><div style="margin-bottom:16px;"><div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:5px;"><span class="slbl" style="margin-bottom:0;">Farm Location</span><button class="gpsbtn" id="gpsbtn">📍 Get GPS</button></div><div class="sinpw"><span class="sico">📌</span><input class="sinp" id="sloc" value="${S.user.loc}"/></div></div><div style="border-top:1px solid var(--bdr);padding-top:14px;"><button class="ssb" id="saveset">💾 Save Profile Details</button></div></div></div>`;
+  document.getElementById('saveset').onclick=()=>{
+    S.user.name=document.getElementById('sname').value;
+    S.user.loc=document.getElementById('sloc').value;
+    document.getElementById('userav').textContent=S.user.name.charAt(0).toUpperCase();
+    alert('Settings saved!');
+  };
+  document.getElementById('gpsbtn').onclick=getGPS;
+}
+
+// ── MODALS ──
+function setupModals(){
+  document.getElementById('agmclose').onclick=()=>document.getElementById('agmod').classList.remove('show');
+  document.getElementById('agmod').onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('show');};
+  document.getElementById('hrmclose').onclick=()=>document.getElementById('hrdmod').classList.remove('show');
+  document.getElementById('hrdmod').onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('show');};
+  document.getElementById('ntype').onchange=e=>{document.getElementById('qtyg').style.display=e.target.value==='Batch'?'flex':'none';};
+  document.getElementById('addform').onsubmit=e=>{
+    e.preventDefault();
+    const type=document.getElementById('ntype').value;
+    S.herd.unshift({
+      id:document.getElementById('ntag').value||'Tag-'+Math.floor(Math.random()*999),
+      type,breed:document.getElementById('nbreed').value,
+      age:+document.getElementById('nage').value||0,
+      qty:type==='Batch'?(+document.getElementById('nqty').value||1):1,
+      vd:document.getElementById('nvd').value,
+      vn:document.getElementById('nvn').value||'Unknown',
+      status:'Healthy'
+    });
+    document.getElementById('hrdmod').classList.remove('show');
+    e.target.reset(); renderPage();
+  };
+}
+
+// ── AGENTS ──
+function triggerTreatment(){
+  if(!S.res)return;
+  const an=S.herd.find(r=>r.id===S.catId);
+  let ctx='';
+  if(S.res.disease) ctx=`Cattle (${an?.breed||'Unknown'}) diagnosed with ${S.res.disease} (${S.res.severity} severity). Immediate actions: ${(S.res.immediateActions||[]).join(', ')}. Provide full medicinal treatment & recovery plan.`;
+  else if(S.res.estimatedTemp) ctx=`Cattle (${an?.breed||'Unknown'}) thermal: ${S.res.estimatedTemp} (${S.res.severity} severity). ${S.res.analysis}. Provide full treatment to reduce fever/inflammation.`;
+  runAgent('med_prescriptor',ctx);
+}
+
+async function runAgent(id,dctx=null){
+  const ttls={feed:t('af'),vax:t('av'),weather:t('aw'),scheme:t('as'),med_prescriptor:S.lang==='hi'?'चिकित्सा नुस्खा एआई':'Medicine Prescriptor AI'};
+  document.getElementById('agmtitle').textContent=ttls[id]||id;
+  document.getElementById('agmbody').innerHTML=`<div class="agload"><div class="agspin"></div><p style="font-size:15px;font-weight:700;color:var(--gd);">${t('gen')}</p><p style="font-size:12px;color:var(--txm);max-width:380px;">Analyzing ${S.wx.temp}°C weather and ${S.herd.length} cattle records…</p></div>`;
+  document.getElementById('agmod').classList.add('show');
+  if(!APIKEY){document.getElementById('agmbody').innerHTML=`<p style="padding:24px;color:var(--red);font-weight:700;">⚠️ No API key found.<br><br>To enable AI features, open the HTML file, find <code>const APIKEY = "";</code> and add your <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--blue);">free Gemini API key</a> between the quotes.</p><button class="agcl" onclick="document.getElementById('agmod').classList.remove('show')">Close</button>`;return;}
+  const hCtx=`Herd:${S.herd.reduce((a,c)=>a+c.qty,0)},Loc:${S.user.loc},Wx:${S.wx.temp}°C ${S.wx.hum}%hum ${S.wx.cond},Alerts:${S.alerts.map(a=>a.type).join(',')}`;
+  let sys=`Farm Rakshak AI. Respond in ${S.lang==='hi'?'Hindi':'English'}. Use SHORT bullet points. Use ### for section headers. End with exactly 2 YouTube queries as:\nYOUTUBE: [Query Here]`;
+  if(id==='feed') sys+=`\nTask: Feed Optimizer. Stepwise nutrition plan for maximum yield.\n${hCtx}`;
+  else if(id==='vax') sys+=`\nTask: Vaccination Planner. 6-month schedule.\n${hCtx}`;
+  else if(id==='weather') sys+=`\nTask: Weather-to-Action. 5 immediate specific actions.\n${hCtx}`;
+  else if(id==='scheme') sys+=`\nTask: Govt Scheme Matcher for Indian farmers. 3 eligible subsidies with how-to-apply steps.\n${hCtx}`;
+  else if(id==='med_prescriptor') sys+=`\nTask: Veterinary Prescriptor. Structure as:\n### Phase 1: Isolation\n### Phase 2: Medicines & Dosages\n### Phase 3: Feed & Recovery\n${hCtx}\nCase: ${dctx}`;
+  try{
+    const r=await fetch(GMURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Generate the structured plan now.'}]}],systemInstruction:{parts:[{text:sys}]}})});
+    const d=await r.json();
+    const txt=d.candidates?.[0]?.content?.parts?.[0]?.text||'No response generated.';
+    document.getElementById('agmbody').innerHTML=`<div class="agres"><div class="agbadge">✅ Auto-Generated Intelligence Plan</div>${parseMD(txt)}</div><button class="agcl" id="agicl">${t('cl')}</button>`;
+    document.getElementById('agicl').onclick=()=>document.getElementById('agmod').classList.remove('show');
+  }catch(e){
+    document.getElementById('agmbody').innerHTML=`<p style="padding:20px;color:var(--red);font-weight:700;">Error: ${e.message}. Check your API key.</p><button class="agcl" onclick="document.getElementById('agmod').classList.remove('show')">Close</button>`;
+  }
+}
+
+function parseMD(text){
+  let yts=[];let html='';
+  for(const line of text.split('\n')){
+    const l=line.trim();
+    if(!l){html+='<div style="height:5px;"></div>';continue;}
+    if(l.startsWith('YOUTUBE:')){yts.push(l.replace('YOUTUBE:','').trim());continue;}
+    let c=l.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+    if(l.startsWith('###')) html+=`<div class="mdh3">${c.replace(/^###\s*/,'')}</div>`;
+    else if(l.startsWith('##')) html+=`<div style="font-size:16px;font-weight:900;color:var(--gd);margin:14px 0 7px;">${c.replace(/^##\s*/,'')}</div>`;
+    else if(/^[-*•]\s/.test(l)||/^\d+\.\s/.test(l)) html+=`<div class="mdli"><span>${c.replace(/^[-*•]\s*/,'').replace(/^\d+\.\s*/,'')}</span></div>`;
+    else html+=`<p class="mdp">${c}</p>`;
+  }
+  if(yts.length) html+=ytHtml(yts);
+  return html;
+}
+
+// ── CHAT ──
+function setupChat(){
+  document.getElementById('chat-fab').onclick=()=>openChat(true);
+  document.getElementById('chxcl').onclick=()=>openChat(false);
+  document.getElementById('chsend').onclick=sendChat;
+  document.getElementById('chmic').onclick=toggleChatListen;
+  document.getElementById('chinp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}};
+  renderChat();
+}
+
+function openChat(open){ document.getElementById('chat-win').classList.toggle('hidden',!open); }
+
+function renderChat(){
+  const el=document.getElementById('chat-msgs');
+  el.innerHTML=S.chatH.map(m=>`<div class="cm ${m.r==='user'?'u':''}"><div class="cb ${m.r==='user'?'u':'b'}">${m.t.replace(/\n/g,'<br/>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div></div>`).join('');
+  if(S.chatBusy) el.innerHTML+=`<div class="chtyp">AI is typing…</div>`;
+  el.scrollTop=el.scrollHeight;
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chinp');
+  const txt=inp.value.trim();
+  if(!txt||S.chatBusy)return;
+  S.chatH.push({r:'user',t:txt});
+  inp.value='';S.chatBusy=true;renderChat();
+  if(!APIKEY){S.chatH.push({r:'bot',t:'⚠️ Add your Gemini API key to enable AI chat.'});S.chatBusy=false;renderChat();return;}
+  const hCtx=`Herd:${S.herd.reduce((a,c)=>a+c.qty,0)},Loc:${S.user.loc},Wx:${S.wx.temp}°C`;
+  const sys=`Farm Rakshak AI. Respond briefly in ${S.lang==='hi'?'Hindi':'English'}. Use bullet points. Context: ${hCtx}`;
+  try{
+    const r=await fetch(GMURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:S.chatH.map(m=>`${m.r}: ${m.t}`).join('\n')}]}],systemInstruction:{parts:[{text:sys}]}})});
+    const d=await r.json();
+    S.chatH.push({r:'bot',t:d.candidates?.[0]?.content?.parts?.[0]?.text||'Failed to respond.'});
+  }catch(e){S.chatH.push({r:'bot',t:'Connection error.'});}
+  finally{S.chatBusy=false;renderChat();}
+}
+
+// ── SPEECH ──
+function initSpeech(){
+  if('SpeechRecognition' in window||'webkitSpeechRecognition' in window){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    S.recog=new SR();S.recog.continuous=true;S.recog.interimResults=true;
+  }
+}
+
+function toggleListen(setter){
+  if(!S.recog)return;
+  if(S.listenOn){S.recog.stop();S.listenOn=false;return;}
+  S.recog.lang=S.lang==='hi'?'hi-IN':'en-IN';
+  S.recog.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)s+=e.results[i][0].transcript+' ';if(s)setter((S.desc||'')+s);};
+  S.recog.onerror=S.recog.onend=()=>{S.listenOn=false;};
+  try{S.recog.start();S.listenOn=true;}catch(e){}
+}
+
+function toggleChatListen(){
+  if(!S.recog)return;
+  const btn=document.getElementById('chmic');
+  if(S.chatListen){S.recog.stop();S.chatListen=false;btn.classList.remove('on');btn.textContent='🎤';return;}
+  S.recog.lang=S.lang==='hi'?'hi-IN':'en-IN';
+  S.recog.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)s+=e.results[i][0].transcript+' ';const inp=document.getElementById('chinp');if(s&&inp)inp.value+=s;};
+  S.recog.onerror=S.recog.onend=()=>{S.chatListen=false;btn.classList.remove('on');btn.textContent='🎤';};
+  try{S.recog.start();S.chatListen=true;btn.classList.add('on');btn.textContent='🔴';}catch(e){}
+}
+
+// ── GPS ──
+async function getGPS(){
+  const btn=document.getElementById('gpsbtn');
+  if(btn)btn.textContent='📍 Locating…';
+  if(!navigator.geolocation){alert('Geolocation not supported.');if(btn)btn.textContent='📍 Get GPS';return;}
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=en`);
+      const d=await r.json();
+      S.user.lat=pos.coords.latitude;S.user.lon=pos.coords.longitude;
+      S.user.loc=`${d.city||d.locality||'Unknown'}, ${d.principalSubdivision||''}`;
+      const i=document.getElementById('sloc');if(i)i.value=S.user.loc;
+      fetchWeather();
+    }catch(e){}
+    if(btn)btn.textContent='📍 Get GPS';
+  },()=>{if(btn)btn.textContent='📍 Get GPS';},{enableHighAccuracy:true});
+}
+
+// ── UTILS ──
+function showErr(id,msg){const el=document.getElementById(id);if(el){el.textContent=msg;el.style.display='block';}}
+
+// ── DELEGATED EVENTS (for dynamically rendered buttons) ──
+document.addEventListener('click',e=>{
+  if(e.target.closest('#dtrt')||e.target.closest('#ttrt')) triggerTreatment();
+});
+</script>
+</body>
+</html>
